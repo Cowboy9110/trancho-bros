@@ -6,7 +6,7 @@
 typedef struct {
     Niveau niveau;
     char   tuileChoisie;
-    float  cameraX;
+    int    cameraX;
 } Editeur;
 
 void Editeur_creer(Editeur *editeur);

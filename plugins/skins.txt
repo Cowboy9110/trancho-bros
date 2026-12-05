@@ -1,5 +1,3 @@
-# Un skin par ligne. TAB dans le menu pour changer.
-# nom rouge vert bleu
 Trancho 220 50 40
 Tranchi 40 170 70
 Trancha 250 220 60

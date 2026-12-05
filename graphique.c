@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define AUCUNE_TOUCHE   (-1)
-#define NB_LETTRES      46
+#define NB_LETTRES      41
 #define LARGEUR_LETTRE  5
 #define HAUTEUR_LETTRE  7
 #define PAS_DES_LETTRES 6
@@ -54,13 +54,8 @@ Lettre POLICE[NB_LETTRES] = {
     { '8', { ".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###." } },
     { '9', { ".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.." } },
     { ':', { ".....", ".##..", ".##..", ".....", ".##..", ".##..", "....." } },
-    { '.', { ".....", ".....", ".....", ".....", ".....", ".##..", ".##.." } },
-    { ',', { ".....", ".....", ".....", ".....", ".##..", "..#..", ".#..." } },
     { '-', { ".....", ".....", ".....", "#####", ".....", ".....", "....." } },
-    { '+', { ".....", "..#..", "..#..", "#####", "..#..", "..#..", "....." } },
     { '!', { "..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.." } },
-    { '?', { ".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.." } },
-    { '/', { "....#", "....#", "...#.", "..#..", ".#...", "#....", "#...." } },
     { '#', { ".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#." } },
 };
 
@@ -155,14 +150,11 @@ static int toucheDuJeu(SDL_Keycode code)
 {
     switch (code) {
     case SDLK_LEFT:
-    case SDLK_q:
         return TOUCHE_GAUCHE;
     case SDLK_RIGHT:
-    case SDLK_d:
         return TOUCHE_DROITE;
     case SDLK_SPACE:
     case SDLK_UP:
-    case SDLK_z:
         return TOUCHE_SAUT;
     case SDLK_LSHIFT:
     case SDLK_RSHIFT:
@@ -175,8 +167,6 @@ static int toucheDuJeu(SDL_Keycode code)
         return TOUCHE_TAB;
     case SDLK_e:
         return TOUCHE_E;
-    case SDLK_s:
-        return TOUCHE_S;
     default:
         return AUCUNE_TOUCHE;
     }
@@ -199,11 +189,18 @@ void Entrees_lire(void)
                 toucheEnfoncee[touche] = (evenement.type == SDL_KEYDOWN);
             }
         }
+        if (evenement.type == SDL_MOUSEBUTTONDOWN || evenement.type == SDL_MOUSEBUTTONUP) {
+            bool enfonce = (evenement.type == SDL_MOUSEBUTTONDOWN);
+            if (evenement.button.button == SDL_BUTTON_LEFT) {
+                clicGauche = enfonce;
+            }
+            if (evenement.button.button == SDL_BUTTON_RIGHT) {
+                clicDroit = enfonce;
+            }
+        }
     }
 
-    Uint32 boutons = SDL_GetMouseState(&sourisX, &sourisY);
-    clicGauche = (boutons & SDL_BUTTON_LMASK) != 0;
-    clicDroit = (boutons & SDL_BUTTON_RMASK) != 0;
+    SDL_GetMouseState(&sourisX, &sourisY);
 }
 
 bool Entrees_fenetreFermee(void)

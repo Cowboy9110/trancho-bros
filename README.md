@@ -33,8 +33,8 @@ make test
 
 | Touche | Action |
 |---|---|
-| Flèches gauche / droite (ou Q / D) | marcher |
-| Espace, flèche haut ou Z | sauter |
+| Flèches gauche / droite | marcher |
+| Espace ou flèche haut | sauter |
 | Shift | courir |
 | Entrée | jouer, continuer |
 | Tab | changer de skin (menu) |
@@ -42,14 +42,15 @@ make test
 | Échap | retour au menu, quitter |
 
 Éditeur : clic sur une case du bandeau pour choisir une tuile, clic gauche pour la poser,
-clic droit pour effacer, flèches pour défiler, S pour sauvegarder, Entrée pour sauvegarder
-et tester. La carte est enregistrée dans `niveaux/edition.txt`.
+clic droit pour effacer, flèches pour défiler, Entrée pour sauvegarder et tester.
+La carte est enregistrée dans `niveaux/edition.txt`.
 
 ## Règles
 
 - Une pièce rapporte 100 points.
 - Sauter sur un ennemi l'écrase. Un boss a plusieurs points de vie : il faut plusieurs sauts.
-- Toucher un ennemi de côté ou tomber dans un trou fait perdre une vie. À 0 vie : Game Over.
+- Toucher un ennemi de côté ou tomber dans un trou fait perdre une vie : le niveau recommence.
+  À 0 vie : Game Over.
 - Atteindre le drapeau termine le niveau. Il y a 3 niveaux.
 
 ## Fichiers
@@ -57,7 +58,7 @@ et tester. La carte est enregistrée dans `niveaux/edition.txt`.
 | Fichier | Rôle |
 |---|---|
 | `config.h` | toutes les constantes : tailles, vitesses, tuiles, couleurs |
-| `liste.h/.c` | liste générique du cours (tableau qui grandit) |
+| `liste.h/.c` | liste réutilisable (tableau qui grandit) |
 | `niveau.h/.c` | la carte : grille de tuiles, lecture et écriture du fichier |
 | `plugins.h/.c` | lecture des ennemis et des skins dans des fichiers |
 | `partie.h/.c` | le gameplay : déplacements, collisions, ennemis, pièces, vies, drapeau |
@@ -90,5 +91,4 @@ On ajoute un ennemi, un boss ou un skin en ajoutant une ligne dans un fichier, s
 
 `plugins/skins.txt` : `nom rouge vert bleu`
 
-Un ennemi avec plusieurs `pv` est un boss.
-Les lignes qui commencent par `#` sont ignorées et ne comptent pas dans la numérotation.
+La vitesse est en pixels par image. Un ennemi avec plusieurs `pv` est un boss.

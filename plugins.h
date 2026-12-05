@@ -10,7 +10,7 @@
 typedef struct {
     char    nom[TAILLE_NOM];
     int     pv;
-    float   vitesse;
+    int     vitesse;
     int     largeur;
     int     hauteur;
     int     points;

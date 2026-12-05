@@ -9,16 +9,16 @@ int Plugins_chargerEnnemis(const char *chemin, TypeEnnemi types[], int maximum)
     }
 
     int nombre = 0;
-    char ligne[256];
-    while (nombre < maximum && fgets(ligne, sizeof(ligne), fichier) != NULL) {
+    while (nombre < maximum) {
         TypeEnnemi *type = &types[nombre];
-        int valeursLues = sscanf(ligne, "%31s %d %f %d %d %d %d %d %d",
+        int valeursLues = fscanf(fichier, "%31s %d %d %d %d %d %d %d %d",
                                  type->nom, &type->pv, &type->vitesse,
                                  &type->largeur, &type->hauteur, &type->points,
                                  &type->couleur.rouge, &type->couleur.vert, &type->couleur.bleu);
-        if (ligne[0] != '#' && valeursLues == 9) {
-            nombre++;
+        if (valeursLues != 9) {
+            break;
         }
+        nombre++;
     }
 
     fclose(fichier);
@@ -33,15 +33,15 @@ int Plugins_chargerSkins(const char *chemin, Skin skins[], int maximum)
     }
 
     int nombre = 0;
-    char ligne[256];
-    while (nombre < maximum && fgets(ligne, sizeof(ligne), fichier) != NULL) {
+    while (nombre < maximum) {
         Skin *skin = &skins[nombre];
-        int valeursLues = sscanf(ligne, "%31s %d %d %d",
+        int valeursLues = fscanf(fichier, "%31s %d %d %d",
                                  skin->nom,
                                  &skin->couleur.rouge, &skin->couleur.vert, &skin->couleur.bleu);
-        if (ligne[0] != '#' && valeursLues == 4) {
-            nombre++;
+        if (valeursLues != 4) {
+            break;
         }
+        nombre++;
     }
 
     fclose(fichier);

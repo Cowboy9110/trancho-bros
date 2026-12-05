@@ -16,19 +16,19 @@ typedef struct {
     bool    quitter;
     Partie  partie;
     int     numeroNiveau;
-    float   cameraX;
+    int     cameraX;
     Skin    skins[MAX_SKINS];
     int     nbSkins;
     int     skinChoisi;
 } Jeu;
 
-bool  Jeu_creer(Jeu *jeu);
-void  Jeu_free(Jeu *jeu);
-void  Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau);
-void  Jeu_mettreAJour(Jeu *jeu);
-void  Jeu_dessiner(Jeu *jeu);
+void Jeu_creer(Jeu *jeu);
+void Jeu_free(Jeu *jeu);
+void Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau);
+void Jeu_mettreAJour(Jeu *jeu);
+void Jeu_dessiner(Jeu *jeu);
 
-void  Jeu_dessinerNiveau(Niveau *niveau, float cameraX);
-float Jeu_limiterCamera(float cameraX);
+void Jeu_dessinerNiveau(Niveau *niveau, int cameraX);
+int  Jeu_limiterCamera(int cameraX);
 
 #endif

@@ -1,6 +1,4 @@
-# Un ennemi par ligne. Le numero de la ligne (1, 2, 3...) est le chiffre a ecrire dans la carte.
-# nom pv vitesse largeur hauteur points rouge vert bleu
-Limace 1 60 28 24 200 90 170 60
-Crabe 2 80 30 28 400 230 110 40
-Bolide 1 150 26 22 300 150 60 200
-Ogre 6 40 56 72 1000 90 30 30
+Limace 1 1 28 24 200 90 170 60
+Crabe 2 1 30 28 400 230 110 40
+Bolide 1 2 26 22 300 150 60 200
+Ogre 6 1 56 72 1000 90 30 30

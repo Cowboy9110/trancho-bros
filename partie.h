@@ -7,19 +7,18 @@
 #include "plugins.h"
 
 typedef struct {
-    float x;
-    float y;
-    float vitesseX;
-    float vitesseY;
-    int   largeur;
-    int   hauteur;
-    bool  auSol;
-    bool  toucheMur;
+    int  x;
+    int  y;
+    int  vitesseX;
+    int  vitesseY;
+    int  largeur;
+    int  hauteur;
+    bool auSol;
+    bool toucheMur;
 } Entite;
 
 typedef struct {
     Entite corps;
-    Entite corpsAuDepart;
     int    type;
     int    pv;
     int    direction;
@@ -40,6 +39,7 @@ typedef struct {
 
 typedef enum {
     PARTIE_EN_COURS,
+    PARTIE_VIE_PERDUE,
     PARTIE_GAGNEE,
     PARTIE_PERDUE
 } EtatPartie;
@@ -47,7 +47,6 @@ typedef enum {
 typedef struct {
     Niveau     niveau;
     Entite     joueur;
-    Entite     joueurAuDepart;
     int        vies;
     int        score;
     int        piecesRamassees;
@@ -57,7 +56,7 @@ typedef struct {
     int        nbTypes;
 } Partie;
 
-bool       Partie_creer(Partie *partie);
+void       Partie_creer(Partie *partie);
 void       Partie_free(Partie *partie);
 void       Partie_remettreAZero(Partie *partie);
 bool       Partie_chargerNiveau(Partie *partie, const char *chemin);

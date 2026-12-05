@@ -44,12 +44,12 @@ bool Niveau_estSolide(Niveau *niveau, int colonne, int ligne)
     return tuile == TUILE_SOL || tuile == TUILE_BRIQUE || tuile == TUILE_BLOC;
 }
 
-int Niveau_numeroTuile(float positionEnPixels)
+int Niveau_numeroTuile(int positionEnPixels)
 {
     if (positionEnPixels < 0) {
         return -1;
     }
-    return (int)(positionEnPixels / TAILLE_TUILE);
+    return positionEnPixels / TAILLE_TUILE;
 }
 
 static bool estFinDeLigne(char caractere)

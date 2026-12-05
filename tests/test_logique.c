@@ -9,12 +9,6 @@
 
 static Commandes AUCUNE_COMMANDE = { false, false, false, false };
 
-static void afficherEntier(void *element)
-{
-    int *entier = element;
-    printf("%d", *entier);
-}
-
 static void creerNiveauPlat(Niveau *niveau)
 {
     Niveau_vider(niveau);
@@ -32,7 +26,7 @@ static void chargerDansLaPartie(Partie *partie, Niveau *niveau)
 static void test_liste(void)
 {
     Liste liste;
-    assert(Liste_creer(&liste, 2, sizeof(int), NULL, afficherEntier));
+    Liste_creer(&liste, sizeof(int));
 
     for (int i = 0; i < 25; i++) {
         assert(Liste_ajouter(&liste, &i));
@@ -41,7 +35,6 @@ static void test_liste(void)
 
     int *dernier = Liste_element(&liste, 24);
     assert(*dernier == 24);
-    Liste_afficher(&liste);
 
     Liste_vider(&liste);
     assert(liste.taille == 0);
@@ -117,7 +110,7 @@ static void test_partie(void)
 {
     Partie partie;
     Niveau niveau;
-    assert(Partie_creer(&partie));
+    Partie_creer(&partie);
     assert(partie.nbTypes >= 1);
 
     creerNiveauPlat(&niveau);
@@ -139,7 +132,7 @@ static void test_partie(void)
     Ennemi *ennemi = Liste_element(&partie.ennemis, 0);
     partie.joueur.x = ennemi->corps.x;
     partie.joueur.y = ennemi->corps.y - HAUTEUR_JOUEUR - 2;
-    partie.joueur.vitesseY = 100;
+    partie.joueur.vitesseY = 5;
     assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_EN_COURS);
     assert(!ennemi->vivant);
     assert(partie.joueur.vitesseY < 0);
@@ -147,12 +140,11 @@ static void test_partie(void)
 
     ennemi->vivant = true;
     partie.joueur = ennemi->corps;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_EN_COURS);
+    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_VIE_PERDUE);
     assert(partie.vies == VIES_DEPART - 1);
-    assert(partie.joueur.x == partie.joueurAuDepart.x);
 
     partie.joueur.y = HAUTEUR_ECRAN + 10;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_EN_COURS);
+    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_VIE_PERDUE);
     assert(partie.vies == VIES_DEPART - 2);
 
     partie.joueur.y = HAUTEUR_ECRAN + 10;
@@ -167,7 +159,7 @@ static void test_partie_complete_sans_ecran(void)
     Partie partie;
     Niveau niveau;
     Commandes commandes = { false, true, true, true };
-    assert(Partie_creer(&partie));
+    Partie_creer(&partie);
 
     creerNiveauPlat(&niveau);
     Niveau_poser(&niveau, 2, LIGNE_DES_PIEDS, TUILE_DEPART);

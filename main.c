@@ -9,9 +9,7 @@ int main(void)
     if (!Graphique_ouvrir("Trancho Bros")) {
         return 1;
     }
-    if (!Jeu_creer(&jeu)) {
-        return 1;
-    }
+    Jeu_creer(&jeu);
     Editeur_creer(&editeur);
 
     while (!jeu.quitter && !Entrees_fenetreFermee()) {

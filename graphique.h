@@ -12,7 +12,6 @@ typedef enum {
     TOUCHE_ECHAP,
     TOUCHE_TAB,
     TOUCHE_E,
-    TOUCHE_S,
     NB_TOUCHES
 } Touche;
 

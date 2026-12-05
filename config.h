@@ -11,7 +11,6 @@
 #define HAUTEUR_BANDEAU     30
 
 #define IMAGES_PAR_SECONDE  60
-#define DUREE_IMAGE         (1.0f / IMAGES_PAR_SECONDE)
 
 #define TUILE_VIDE          '.'
 #define TUILE_SOL           '#'
@@ -26,13 +25,13 @@
 #define LARGEUR_JOUEUR      24
 #define HAUTEUR_JOUEUR      32
 #define VIES_DEPART         3
-#define VITESSE_MARCHE      170.0f
-#define VITESSE_COURSE      300.0f
-#define VITESSE_SAUT        720.0f
-#define VITESSE_REBOND      460.0f
+#define VITESSE_MARCHE      3
+#define VITESSE_COURSE      5
+#define VITESSE_SAUT        16
+#define VITESSE_REBOND      10
 
-#define GRAVITE             2000.0f
-#define VITESSE_CHUTE_MAX   800.0f
+#define GRAVITE             1
+#define VITESSE_CHUTE_MAX   12
 
 #define POINTS_PIECE        100
 #define TAILLE_PIECE        16

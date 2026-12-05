@@ -11,7 +11,7 @@ void Niveau_vider(Niveau *niveau);
 char Niveau_tuile(Niveau *niveau, int colonne, int ligne);
 void Niveau_poser(Niveau *niveau, int colonne, int ligne, char tuile);
 bool Niveau_estSolide(Niveau *niveau, int colonne, int ligne);
-int  Niveau_numeroTuile(float positionEnPixels);
+int  Niveau_numeroTuile(int positionEnPixels);
 
 bool Niveau_charger(Niveau *niveau, const char *chemin);
 bool Niveau_sauvegarder(Niveau *niveau, const char *chemin);

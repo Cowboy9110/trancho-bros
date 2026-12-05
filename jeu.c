@@ -5,7 +5,7 @@
 
 #define TAILLE_TEXTE 64
 
-bool Jeu_creer(Jeu *jeu)
+void Jeu_creer(Jeu *jeu)
 {
     jeu->etat = ETAT_MENU;
     jeu->quitter = false;
@@ -20,7 +20,7 @@ bool Jeu_creer(Jeu *jeu)
         jeu->nbSkins = 1;
     }
 
-    return Partie_creer(&jeu->partie);
+    Partie_creer(&jeu->partie);
 }
 
 void Jeu_free(Jeu *jeu)
@@ -28,9 +28,9 @@ void Jeu_free(Jeu *jeu)
     Partie_free(&jeu->partie);
 }
 
-float Jeu_limiterCamera(float cameraX)
+int Jeu_limiterCamera(int cameraX)
 {
-    float cameraMax = NIVEAU_LARGEUR * TAILLE_TUILE - LARGEUR_ECRAN;
+    int cameraMax = NIVEAU_LARGEUR * TAILLE_TUILE - LARGEUR_ECRAN;
     if (cameraX < 0) {
         return 0;
     }
@@ -65,11 +65,6 @@ void Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau)
     lancerNiveau(jeu, numeroNiveau);
 }
 
-static bool ilResteUnNiveau(Jeu *jeu)
-{
-    return jeu->numeroNiveau != NIVEAU_EDITEUR && jeu->numeroNiveau < NB_NIVEAUX;
-}
-
 static void mettreAJourMenu(Jeu *jeu)
 {
     if (Entrees_toucheAppuyee(TOUCHE_ENTREE)) {
@@ -98,6 +93,9 @@ static void mettreAJourPartie(Jeu *jeu)
     commandes.courir = Entrees_toucheEnfoncee(TOUCHE_COURSE);
 
     EtatPartie etatPartie = Partie_avancer(&jeu->partie, commandes);
+    if (etatPartie == PARTIE_VIE_PERDUE) {
+        lancerNiveau(jeu, jeu->numeroNiveau);
+    }
     if (etatPartie == PARTIE_GAGNEE) {
         jeu->etat = ETAT_VICTOIRE;
     }
@@ -115,7 +113,8 @@ static void mettreAJourPartie(Jeu *jeu)
 static void mettreAJourVictoire(Jeu *jeu)
 {
     if (Entrees_toucheAppuyee(TOUCHE_ENTREE)) {
-        if (ilResteUnNiveau(jeu)) {
+        bool ilResteUnNiveau = jeu->numeroNiveau != NIVEAU_EDITEUR && jeu->numeroNiveau < NB_NIVEAUX;
+        if (ilResteUnNiveau) {
             lancerNiveau(jeu, jeu->numeroNiveau + 1);
         } else {
             jeu->etat = ETAT_MENU;
@@ -186,23 +185,20 @@ static void dessinerTuile(char tuile, int x, int y)
     }
 }
 
-void Jeu_dessinerNiveau(Niveau *niveau, float cameraX)
+void Jeu_dessinerNiveau(Niveau *niveau, int cameraX)
 {
     for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
         for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
-            int x = colonne * TAILLE_TUILE - (int)cameraX;
+            int x = colonne * TAILLE_TUILE - cameraX;
             int y = ligne * TAILLE_TUILE;
             dessinerTuile(Niveau_tuile(niveau, colonne, ligne), x, y);
         }
     }
 }
 
-static void dessinerPersonnage(Entite *corps, Couleur couleur, float cameraX)
+static void dessinerEntite(Entite *corps, Couleur couleur, int cameraX)
 {
-    int x = (int)(corps->x - cameraX);
-    int y = (int)corps->y;
-
-    Graphique_rectangle(x, y, corps->largeur, corps->hauteur, couleur);
+    Graphique_rectangle(corps->x - cameraX, corps->y, corps->largeur, corps->hauteur, couleur);
 }
 
 static void dessinerPieces(Jeu *jeu)
@@ -210,10 +206,7 @@ static void dessinerPieces(Jeu *jeu)
     for (int i = 0; i < jeu->partie.pieces.taille; i++) {
         Piece *piece = Liste_element(&jeu->partie.pieces, i);
         if (!piece->prise) {
-            int x = (int)(piece->corps.x - jeu->cameraX);
-            int y = (int)piece->corps.y;
-            Graphique_rectangle(x, y, TAILLE_PIECE, TAILLE_PIECE, OR);
-            Graphique_rectangle(x + 4, y + 4, TAILLE_PIECE - 8, TAILLE_PIECE - 8, JAUNE);
+            dessinerEntite(&piece->corps, OR, jeu->cameraX);
         }
     }
 }
@@ -224,7 +217,7 @@ static void dessinerEnnemis(Jeu *jeu)
         Ennemi *ennemi = Liste_element(&jeu->partie.ennemis, i);
         if (ennemi->vivant) {
             Couleur couleur = jeu->partie.types[ennemi->type].couleur;
-            dessinerPersonnage(&ennemi->corps, couleur, jeu->cameraX);
+            dessinerEntite(&ennemi->corps, couleur, jeu->cameraX);
         }
     }
 }
@@ -244,7 +237,7 @@ static void dessinerPartie(Jeu *jeu)
     Jeu_dessinerNiveau(&jeu->partie.niveau, jeu->cameraX);
     dessinerPieces(jeu);
     dessinerEnnemis(jeu);
-    dessinerPersonnage(&jeu->partie.joueur, jeu->skins[jeu->skinChoisi].couleur, jeu->cameraX);
+    dessinerEntite(&jeu->partie.joueur, jeu->skins[jeu->skinChoisi].couleur, jeu->cameraX);
     dessinerBandeau(jeu);
 }
 
@@ -282,11 +275,7 @@ void Jeu_dessiner(Jeu *jeu)
         break;
     case ETAT_VICTOIRE:
         dessinerPartie(jeu);
-        if (ilResteUnNiveau(jeu)) {
-            dessinerPanneau(jeu, "NIVEAU TERMINE", JAUNE);
-        } else {
-            dessinerPanneau(jeu, "VICTOIRE !", JAUNE);
-        }
+        dessinerPanneau(jeu, "VICTOIRE !", JAUNE);
         break;
     case ETAT_GAMEOVER:
         dessinerPartie(jeu);

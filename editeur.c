@@ -53,9 +53,6 @@ void Editeur_mettreAJour(Editeur *editeur, Jeu *jeu)
         poserSousLaSouris(editeur, sourisX, sourisY, TUILE_VIDE);
     }
 
-    if (Entrees_toucheAppuyee(TOUCHE_S)) {
-        Niveau_sauvegarder(&editeur->niveau, CHEMIN_EDITION);
-    }
     if (Entrees_toucheAppuyee(TOUCHE_ENTREE)) {
         Niveau_sauvegarder(&editeur->niveau, CHEMIN_EDITION);
         Jeu_nouvellePartie(jeu, NIVEAU_EDITEUR);
@@ -86,6 +83,6 @@ void Editeur_dessiner(Editeur *editeur)
     Jeu_dessinerNiveau(&editeur->niveau, editeur->cameraX);
     Graphique_rectangle(0, 0, LARGEUR_ECRAN, HAUTEUR_BANDEAU, NOIR);
     dessinerPalette(editeur);
-    Graphique_texte("CLIC: POSER  CLIC DROIT: EFFACER  FLECHES: DEFILER  S: SAUVER  ENTREE: TESTER  ECHAP: MENU",
+    Graphique_texte("CLIC: POSER  CLIC DROIT: EFFACER  FLECHES: DEFILER  ENTREE: SAUVER ET TESTER  ECHAP: MENU",
                     xDuTexte, 12, 1, BLANC);
 }
