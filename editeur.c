@@ -1,87 +1,91 @@
 #include "editeur.h"
 #include "graphique.h"
-#include <stdio.h>
+#include <string.h>
 
-static const char PALETTE[] = { '#', 'B', 'M', 'C', 'E', '1', '2', 'P' };
-#define NB_PALETTE 8
+#define PALETTE            "#BMCPF1234"
+#define LARGEUR_CASE       30
+#define VITESSE_DEFILEMENT 8
 
-static int chargerNiveau(Editeur *e, const char *chemin) {
-    int erreur = Niveau_charger(&e->niveau, chemin);
-    e->niveau.largeur = NIVEAU_LARGEUR;
-    e->niveau.hauteur = NIVEAU_HAUTEUR;
-    return erreur;
+void Editeur_creer(Editeur *editeur)
+{
+    Niveau_charger(&editeur->niveau, CHEMIN_EDITION);
+    editeur->tuileChoisie = TUILE_SOL;
+    editeur->cameraX = 0;
 }
 
-void Editeur_init(Editeur *e, const char *chemin) {
-    FILE *f = fopen(chemin, "r");
-    if (f) {
-        fclose(f);
-        chargerNiveau(e, chemin);
-    } else {
-        Niveau_vider(&e->niveau);
+static void choisirDansLaPalette(Editeur *editeur, int sourisX)
+{
+    int numeroCase = sourisX / LARGEUR_CASE;
+    int nombreDeCases = strlen(PALETTE);
+    if (numeroCase < nombreDeCases) {
+        editeur->tuileChoisie = PALETTE[numeroCase];
     }
-    e->selection = TUILE_SOL;
-    e->cameraX = 0;
-    e->message = "";
-    e->messageTemps = 0;
 }
 
-static void message(Editeur *e, const char *texte) {
-    e->message = texte;
-    e->messageTemps = 3.0f;
+static void poserSousLaSouris(Editeur *editeur, int sourisX, int sourisY, char tuile)
+{
+    int colonne = Niveau_numeroTuile(sourisX + editeur->cameraX);
+    int ligne = Niveau_numeroTuile(sourisY);
+    Niveau_poser(&editeur->niveau, colonne, ligne, tuile);
 }
 
-void Editeur_update(Editeur *e, Jeu *jeu, float dt) {
-    int col = (int)((Entree_sourisX() + e->cameraX) / TAILLE_TUILE);
-    int lig = Entree_sourisY() / TAILLE_TUILE;
-    float vitesse = 400.0f * dt;
-    int i;
+void Editeur_mettreAJour(Editeur *editeur, Jeu *jeu)
+{
+    int sourisX = Entrees_sourisX();
+    int sourisY = Entrees_sourisY();
+    bool sourisSurLaPalette = sourisY < HAUTEUR_BANDEAU;
 
-    if (Entree_enfoncee(TOUCHE_GAUCHE)) e->cameraX -= vitesse;
-    if (Entree_enfoncee(TOUCHE_DROITE)) e->cameraX += vitesse;
-    e->cameraX = Jeu_calculerCamera(e->cameraX + LARGEUR_ECRAN / 2, e->niveau.largeur);
+    if (Entrees_toucheEnfoncee(TOUCHE_GAUCHE)) {
+        editeur->cameraX -= VITESSE_DEFILEMENT;
+    }
+    if (Entrees_toucheEnfoncee(TOUCHE_DROITE)) {
+        editeur->cameraX += VITESSE_DEFILEMENT;
+    }
+    editeur->cameraX = Jeu_limiterCamera(editeur->cameraX);
 
-    for (i = 0; i < NB_PALETTE; i++)
-        if (Entree_pressee(TOUCHE_1 + i)) e->selection = PALETTE[i];
-
-    if (Entree_sourisY() >= 30) {
-        if (Entree_clicGauche()) Niveau_poser(&e->niveau, col, lig, e->selection);
-        if (Entree_clicDroit())  Niveau_poser(&e->niveau, col, lig, TUILE_VIDE);
+    if (Entrees_clicGauche() && sourisSurLaPalette) {
+        choisirDansLaPalette(editeur, sourisX);
+    }
+    if (Entrees_clicGauche() && !sourisSurLaPalette) {
+        poserSousLaSouris(editeur, sourisX, sourisY, editeur->tuileChoisie);
+    }
+    if (Entrees_clicDroit() && !sourisSurLaPalette) {
+        poserSousLaSouris(editeur, sourisX, sourisY, TUILE_VIDE);
     }
 
-    if (Entree_pressee(TOUCHE_S) && Niveau_sauvegarder(&e->niveau, CHEMIN_EDITION) == 0)
-        message(e, "Carte sauvegardee");
-    if (Entree_pressee(TOUCHE_ENTREE)) {
-        Niveau_sauvegarder(&e->niveau, CHEMIN_EDITION);
-        Jeu_nouvellePartie(jeu, CHEMIN_EDITION);
+    if (Entrees_toucheAppuyee(TOUCHE_S)) {
+        Niveau_sauvegarder(&editeur->niveau, CHEMIN_EDITION);
     }
-    if (Entree_pressee(TOUCHE_ECHAP)) jeu->etat = ETAT_MENU;
-
-    if (e->messageTemps > 0) e->messageTemps -= dt;
+    if (Entrees_toucheAppuyee(TOUCHE_ENTREE)) {
+        Niveau_sauvegarder(&editeur->niveau, CHEMIN_EDITION);
+        Jeu_nouvellePartie(jeu, NIVEAU_EDITEUR);
+    }
+    if (Entrees_toucheAppuyee(TOUCHE_ECHAP)) {
+        jeu->etat = ETAT_MENU;
+    }
 }
 
-void Editeur_draw(const Editeur *e) {
-    int i, c;
-    char lettre[2] = { 0, 0 };
-    Couleur grille = { 130, 130, 130, 80 };
-
-    Jeu_dessinerNiveau(&e->niveau, e->cameraX);
-
-    for (c = 0; c <= LARGEUR_ECRAN / TAILLE_TUILE + 1; c++) {
-        int x = c * TAILLE_TUILE - (int)e->cameraX % TAILLE_TUILE;
-        Graphique_ligne(x, 0, x, HAUTEUR_ECRAN, grille);
+static void dessinerPalette(Editeur *editeur)
+{
+    int nombreDeCases = strlen(PALETTE);
+    for (int i = 0; i < nombreDeCases; i++) {
+        Couleur fond = GRIS_CLAIR;
+        if (PALETTE[i] == editeur->tuileChoisie) {
+            fond = JAUNE;
+        }
+        char lettre[2] = { PALETTE[i], '\0' };
+        Graphique_rectangle(i * LARGEUR_CASE + 3, 3, 24, 24, fond);
+        Graphique_texte(lettre, i * LARGEUR_CASE + 10, 8, 2, NOIR);
     }
-    for (i = 0; i < NIVEAU_HAUTEUR; i++)
-        Graphique_ligne(0, i * TAILLE_TUILE, LARGEUR_ECRAN, i * TAILLE_TUILE, grille);
+}
 
-    Graphique_rect(0, 0, LARGEUR_ECRAN, 30, NOIR);
-    Graphique_texte("1-8: tuile | clic G: poser | clic D: effacer | fleches: defiler | S: sauver | ENTREE: tester",
-                    8, 10, 9, BLANC);
-    if (e->messageTemps > 0) Graphique_texte(e->message, 8, 40, 18, VERT_FONCE);
+void Editeur_dessiner(Editeur *editeur)
+{
+    int xDuTexte = strlen(PALETTE) * LARGEUR_CASE + 12;
 
-    for (i = 0; i < NB_PALETTE; i++) {
-        Graphique_rect(12 + i * 40, HAUTEUR_ECRAN - 46, 32, 32, PALETTE[i] == e->selection ? JAUNE : GRIS_CLAIR);
-        lettre[0] = PALETTE[i];
-        Graphique_texte(lettre, 22 + i * 40, HAUTEUR_ECRAN - 40, 20, NOIR);
-    }
+    Jeu_dessinerNiveau(&editeur->niveau, editeur->cameraX);
+    Graphique_rectangle(0, 0, LARGEUR_ECRAN, HAUTEUR_BANDEAU, NOIR);
+    dessinerPalette(editeur);
+    Graphique_texte("CLIC: POSER  CLIC DROIT: EFFACER  FLECHES: DEFILER  S: SAUVER  ENTREE: TESTER  ECHAP: MENU",
+                    xDuTexte, 12, 1, BLANC);
 }

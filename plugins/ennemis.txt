@@ -1,7 +1,6 @@
-# Types d'ennemis charges au demarrage (un par ligne, sans recompiler).
-# Format : nom;pv;vitesse;largeur;hauteur;points;r;g;b
-# Dans une carte, 'E' = type 0 et les chiffres '1'..'9' = type correspondant.
-# Un ennemi avec plusieurs pv est un boss : il faut l'ecraser plusieurs fois.
-Goomba;1;70;28;28;200;150;80;20
-Koopa;2;45;28;36;400;30;160;60
-Boss;6;30;56;72;1000;90;20;140
+# Un ennemi par ligne. Le numero de la ligne (1, 2, 3...) est le chiffre a ecrire dans la carte.
+# nom pv vitesse largeur hauteur points rouge vert bleu
+Limace 1 60 28 24 200 90 170 60
+Crabe 2 80 30 28 400 230 110 40
+Bolide 1 150 26 22 300 150 60 200
+Ogre 6 40 56 72 1000 90 30 30

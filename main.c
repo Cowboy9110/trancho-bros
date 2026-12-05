@@ -1,28 +1,35 @@
 #include "editeur.h"
 #include "graphique.h"
 
-int main(void) {
-    static Jeu jeu;
-    static Editeur editeur;
+int main(void)
+{
+    Jeu jeu;
+    Editeur editeur;
 
-    if (Graphique_init("Trancho Bros - projet C ESGI") != 0) return 1;
-    Jeu_init(&jeu);
-    Editeur_init(&editeur, CHEMIN_EDITION);
+    if (!Graphique_ouvrir("Trancho Bros")) {
+        return 1;
+    }
+    if (!Jeu_creer(&jeu)) {
+        return 1;
+    }
+    Editeur_creer(&editeur);
 
-    while (!Entree_quitter() && !jeu.quitter) {
-        float dt = Graphique_dt();
-        Entree_maj();
+    while (!jeu.quitter && !Entrees_fenetreFermee()) {
+        Entrees_lire();
+        Graphique_effacer(CIEL);
 
-        if (jeu.etat == ETAT_EDITEUR) Editeur_update(&editeur, &jeu, dt);
-        else                          Jeu_update(&jeu, dt);
+        if (jeu.etat == ETAT_EDITEUR) {
+            Editeur_mettreAJour(&editeur, &jeu);
+            Editeur_dessiner(&editeur);
+        } else {
+            Jeu_mettreAJour(&jeu);
+            Jeu_dessiner(&jeu);
+        }
 
-        Graphique_debut(CIEL);
-        if (jeu.etat == ETAT_EDITEUR) Editeur_draw(&editeur);
-        else                          Jeu_draw(&jeu);
-        Graphique_fin();
+        Graphique_afficher();
     }
 
     Jeu_free(&jeu);
-    Graphique_quitter();
+    Graphique_fermer();
     return 0;
 }

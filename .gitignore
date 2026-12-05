@@ -1,8 +1,5 @@
-mini-mario
+trancho-bros
 test_logique
+*.exe
 tests/tmp_niveau.txt
 niveaux/edition.txt
-memoire/*.aux
-memoire/*.log
-memoire/*.toc
-memoire/*.out

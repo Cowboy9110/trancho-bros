@@ -1,40 +1,49 @@
 #include "plugins.h"
 #include <stdio.h>
 
-int Plugins_chargerEnnemis(const char *chemin, TypeEnnemi *types, int max) {
-    FILE *f = fopen(chemin, "r");
-    char ligne[256];
-    int nb = 0;
-    if (!f) {
-        fprintf(stderr, "Plugins_chargerEnnemis : \"%s\" introuvable.\n", chemin);
+int Plugins_chargerEnnemis(const char *chemin, TypeEnnemi types[], int maximum)
+{
+    FILE *fichier = fopen(chemin, "r");
+    if (fichier == NULL) {
         return 0;
     }
-    while (nb < max && fgets(ligne, sizeof(ligne), f)) {
-        TypeEnnemi *t = &types[nb];
-        if (ligne[0] == '#') continue;
 
-        if (sscanf(ligne, "%31[^;];%d;%f;%d;%d;%d;%d;%d;%d", t->nom, &t->pv, &t->vitesse,
-                   &t->largeur, &t->hauteur, &t->points, &t->r, &t->g, &t->b) == 9)
-            nb++;
+    int nombre = 0;
+    char ligne[256];
+    while (nombre < maximum && fgets(ligne, sizeof(ligne), fichier) != NULL) {
+        TypeEnnemi *type = &types[nombre];
+        int valeursLues = sscanf(ligne, "%31s %d %f %d %d %d %d %d %d",
+                                 type->nom, &type->pv, &type->vitesse,
+                                 &type->largeur, &type->hauteur, &type->points,
+                                 &type->couleur.rouge, &type->couleur.vert, &type->couleur.bleu);
+        if (ligne[0] != '#' && valeursLues == 9) {
+            nombre++;
+        }
     }
-    fclose(f);
-    return nb;
+
+    fclose(fichier);
+    return nombre;
 }
 
-int Plugins_chargerSkins(const char *chemin, Skin *skins, int max) {
-    FILE *f = fopen(chemin, "r");
-    char ligne[256];
-    int nb = 0;
-    if (!f) {
-        fprintf(stderr, "Plugins_chargerSkins : \"%s\" introuvable.\n", chemin);
+int Plugins_chargerSkins(const char *chemin, Skin skins[], int maximum)
+{
+    FILE *fichier = fopen(chemin, "r");
+    if (fichier == NULL) {
         return 0;
     }
-    while (nb < max && fgets(ligne, sizeof(ligne), f)) {
-        Skin *s = &skins[nb];
-        if (ligne[0] == '#') continue;
-        if (sscanf(ligne, "%31[^;];%d;%d;%d", s->nom, &s->r, &s->g, &s->b) == 4)
-            nb++;
+
+    int nombre = 0;
+    char ligne[256];
+    while (nombre < maximum && fgets(ligne, sizeof(ligne), fichier) != NULL) {
+        Skin *skin = &skins[nombre];
+        int valeursLues = sscanf(ligne, "%31s %d %d %d",
+                                 skin->nom,
+                                 &skin->couleur.rouge, &skin->couleur.vert, &skin->couleur.bleu);
+        if (ligne[0] != '#' && valeursLues == 4) {
+            nombre++;
+        }
     }
-    fclose(f);
-    return nb;
+
+    fclose(fichier);
+    return nombre;
 }

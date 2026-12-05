@@ -1,17 +1,19 @@
 CC      = gcc
-CFLAGS  = -O2 -Wall -Wextra -Werror -std=c99 $(shell sdl2-config --cflags)
-LIBS    = $(shell sdl2-config --libs) -lm
+CFLAGS  = -Wall -Wextra -Werror -std=c99
 LOGIQUE = liste.c niveau.c plugins.c partie.c
 JEU     = main.c jeu.c editeur.c graphique.c $(LOGIQUE)
 
-mini-mario: $(JEU) $(wildcard *.h)
-	$(CC) $(CFLAGS) -o $@ $(JEU) $(LIBS)
+trancho-bros: $(JEU) $(wildcard *.h)
+	$(CC) $(CFLAGS) $(shell sdl2-config --cflags) -o trancho-bros $(JEU) $(shell sdl2-config --libs)
+
+windows: $(JEU) $(wildcard *.h)
+	$(CC) $(CFLAGS) $(shell sdl2-config --cflags) -o trancho-bros.exe $(JEU) $(shell sdl2-config --static-libs)
 
 test: tests/test_logique.c $(LOGIQUE) $(wildcard *.h)
-	$(CC) -O2 -Wall -Wextra -Werror -std=c99 -o test_logique tests/test_logique.c $(LOGIQUE) -lm
+	$(CC) $(CFLAGS) -o test_logique tests/test_logique.c $(LOGIQUE)
 	./test_logique
 
 clean:
-	rm -f mini-mario test_logique tests/tmp_niveau.txt
+	rm -f trancho-bros trancho-bros.exe test_logique test_logique.exe tests/tmp_niveau.txt
 
-.PHONY: test clean
+.PHONY: windows test clean

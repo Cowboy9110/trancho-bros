@@ -1,67 +1,87 @@
 #include "liste.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-int Liste_creer(Liste *l, long capacite, size_t taille,
-                void (*freeFn)(void *), void (*printFn)(void *)) {
-    l->data = NULL;
-    l->taille = 0;
-    l->capacite = capacite;
-    l->elementTaille = taille;
-    l->elementFree = freeFn;
-    l->elementPrint = printFn;
-    if (capacite > 0) {
-        l->data = malloc(taille * (size_t)capacite);
-        if (!l->data) {
-            fprintf(stderr, "Liste_creer : erreur allocation.\n");
-            return 1;
+bool Liste_creer(Liste *liste, int capacite, size_t elementTaille,
+                 void (*elementFree)(void *), void (*elementPrint)(void *))
+{
+    liste->taille = 0;
+    liste->capacite = capacite;
+    liste->elementTaille = elementTaille;
+    liste->elementFree = elementFree;
+    liste->elementPrint = elementPrint;
+
+    liste->data = malloc(capacite * elementTaille);
+    if (liste->data == NULL) {
+        fprintf(stderr, "Liste_creer : pas assez de memoire.\n");
+        return false;
+    }
+    return true;
+}
+
+void *Liste_element(Liste *liste, int indice)
+{
+    char *debut = liste->data;
+    return debut + indice * liste->elementTaille;
+}
+
+static bool agrandir(Liste *liste)
+{
+    int nouvelleCapacite = liste->capacite * 2 + 10;
+    void *nouvelleMemoire = realloc(liste->data, nouvelleCapacite * liste->elementTaille);
+    if (nouvelleMemoire == NULL) {
+        fprintf(stderr, "Liste_ajouter : pas assez de memoire.\n");
+        return false;
+    }
+    liste->data = nouvelleMemoire;
+    liste->capacite = nouvelleCapacite;
+    return true;
+}
+
+bool Liste_ajouter(Liste *liste, void *element)
+{
+    bool listePleine = liste->taille >= liste->capacite;
+    if (listePleine && !agrandir(liste)) {
+        return false;
+    }
+
+    void *premierePlaceLibre = Liste_element(liste, liste->taille);
+    memcpy(premierePlaceLibre, element, liste->elementTaille);
+    liste->taille++;
+    return true;
+}
+
+void Liste_vider(Liste *liste)
+{
+    if (liste->elementFree != NULL) {
+        for (int i = 0; i < liste->taille; i++) {
+            liste->elementFree(Liste_element(liste, i));
         }
     }
-    return 0;
+    liste->taille = 0;
 }
 
-void Liste_free(Liste *l) {
-    long i;
-    if (!l || !l->data) return;
-    if (l->elementFree)
-        for (i = 0; i < l->taille; i++)
-            l->elementFree((unsigned char *)l->data + i * l->elementTaille);
-    free(l->data);
-    l->data = NULL;
-    l->taille = 0;
-    l->capacite = 0;
-}
-
-void Liste_afficher(const Liste *l) {
-    long i;
+void Liste_afficher(Liste *liste)
+{
     printf("[");
-    for (i = 0; i < l->taille; i++) {
-        if (i) printf(", ");
-        if (l->elementPrint) l->elementPrint(Liste_element(l, i));
-        else printf("?");
+    for (int i = 0; i < liste->taille; i++) {
+        if (i > 0) {
+            printf(", ");
+        }
+        if (liste->elementPrint != NULL) {
+            liste->elementPrint(Liste_element(liste, i));
+        } else {
+            printf("?");
+        }
     }
     printf("]\n");
 }
 
-int Liste_ajouter(Liste *l, const void *element) {
-    if (l->taille >= l->capacite) {
-        long nouvelleCap = l->capacite * 2 + 10;
-
-        void *tmp = realloc(l->data, (size_t)nouvelleCap * l->elementTaille);
-        if (!tmp) {
-            fprintf(stderr, "Liste_ajouter : erreur reallocation.\n");
-            return 1;
-        }
-        l->data = tmp;
-        l->capacite = nouvelleCap;
-    }
-
-    memcpy((unsigned char *)l->data + l->taille * l->elementTaille, element, l->elementTaille);
-    l->taille++;
-    return 0;
-}
-
-void *Liste_element(const Liste *l, long i) {
-    if (!l || !l->data || i < 0 || i >= l->taille) return NULL;
-    return (unsigned char *)l->data + i * l->elementTaille;
+void Liste_free(Liste *liste)
+{
+    Liste_vider(liste);
+    free(liste->data);
+    liste->data = NULL;
+    liste->capacite = 0;
 }

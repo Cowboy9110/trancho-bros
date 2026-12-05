@@ -7,59 +7,64 @@
 #include "plugins.h"
 
 typedef struct {
-    float x, y;
-    float vx, vy;
-    int largeur, hauteur;
-    int auSol;
-    int toucheMur;
+    float x;
+    float y;
+    float vitesseX;
+    float vitesseY;
+    int   largeur;
+    int   hauteur;
+    bool  auSol;
+    bool  toucheMur;
 } Entite;
 
-typedef struct { int gauche, droite, saut, courir; } Touches;
-
 typedef struct {
-    Entite entite;
-    float x0, y0;
-    int vies, score, pieces;
-} Joueur;
-
-typedef struct {
-    Entite entite;
-    float x0, y0;
-    int type;
-    int pv, vivant;
-    int direction;
+    Entite corps;
+    Entite corpsAuDepart;
+    int    type;
+    int    pv;
+    int    direction;
+    bool   vivant;
 } Ennemi;
 
 typedef struct {
-    float x, y;
-    int prise;
+    Entite corps;
+    bool   prise;
 } Piece;
 
 typedef struct {
-    Niveau niveau;
-    Joueur joueur;
-    Liste ennemis;
-    Liste pieces;
+    bool gauche;
+    bool droite;
+    bool saut;
+    bool courir;
+} Commandes;
+
+typedef enum {
+    PARTIE_EN_COURS,
+    PARTIE_GAGNEE,
+    PARTIE_PERDUE
+} EtatPartie;
+
+typedef struct {
+    Niveau     niveau;
+    Entite     joueur;
+    Entite     joueurAuDepart;
+    int        vies;
+    int        score;
+    int        piecesRamassees;
+    Liste      ennemis;
+    Liste      pieces;
     TypeEnnemi types[MAX_TYPES_ENNEMIS];
-    int nbTypes;
+    int        nbTypes;
 } Partie;
 
-typedef enum { COUP_RIEN, COUP_PERDU_VIE } Coup;
+bool       Partie_creer(Partie *partie);
+void       Partie_free(Partie *partie);
+void       Partie_remettreAZero(Partie *partie);
+bool       Partie_chargerNiveau(Partie *partie, const char *chemin);
+EtatPartie Partie_avancer(Partie *partie, Commandes commandes);
 
-void Entite_init(Entite *e, float x, float y, int largeur, int hauteur);
-void Entite_deplacer(const Niveau *n, Entite *e, float dt);
-int  Entite_touche(const Entite *a, float x, float y, int l, int h);
-
-void Joueur_init(Joueur *j, float x, float y);
-void Joueur_reapparaitre(Joueur *j);
-void Joueur_update(const Niveau *n, Joueur *j, const Touches *t, float dt);
-
-int  Partie_init(Partie *p);
-void Partie_free(Partie *p);
-
-int  Partie_charger(Partie *p, const char *chemin);
-
-Coup Partie_update(Partie *p, const Touches *t, float dt);
-void Partie_reinitialiserEnnemis(Partie *p);
+Entite     Entite_creer(int colonne, int ligne, int largeur, int hauteur);
+void       Entite_deplacer(Entite *entite, Niveau *niveau);
+bool       Entite_touche(Entite *premiere, Entite *seconde);
 
 #endif

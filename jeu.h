@@ -3,26 +3,32 @@
 
 #include "partie.h"
 
-typedef enum { ETAT_MENU, ETAT_JEU, ETAT_EDITEUR, ETAT_GAMEOVER } EtatJeu;
+typedef enum {
+    ETAT_MENU,
+    ETAT_JEU,
+    ETAT_VICTOIRE,
+    ETAT_GAMEOVER,
+    ETAT_EDITEUR
+} EtatJeu;
 
 typedef struct {
     EtatJeu etat;
-    int quitter;
-    Partie partie;
-    Skin skins[MAX_SKINS];
-    int nbSkins;
-    int skin;
-    float cameraX;
-    char cheminNiveau[256];
+    bool    quitter;
+    Partie  partie;
+    int     numeroNiveau;
+    float   cameraX;
+    Skin    skins[MAX_SKINS];
+    int     nbSkins;
+    int     skinChoisi;
 } Jeu;
 
-void Jeu_init(Jeu *jeu);
-void Jeu_free(Jeu *jeu);
-void Jeu_nouvellePartie(Jeu *jeu, const char *chemin);
-void Jeu_update(Jeu *jeu, float dt);
-void Jeu_draw(const Jeu *jeu);
+bool  Jeu_creer(Jeu *jeu);
+void  Jeu_free(Jeu *jeu);
+void  Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau);
+void  Jeu_mettreAJour(Jeu *jeu);
+void  Jeu_dessiner(Jeu *jeu);
 
-float Jeu_calculerCamera(float xCentre, int largeurNiveau);
-void  Jeu_dessinerNiveau(const Niveau *n, float cameraX);
+void  Jeu_dessinerNiveau(Niveau *niveau, float cameraX);
+float Jeu_limiterCamera(float cameraX);
 
 #endif

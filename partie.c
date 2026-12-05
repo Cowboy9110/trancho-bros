@@ -1,233 +1,296 @@
 #include "partie.h"
-#include <stdio.h>
-#include <math.h>
 
-void Entite_init(Entite *e, float x, float y, int largeur, int hauteur) {
-    e->x = x;
-    e->y = y;
-    e->vx = 0;
-    e->vy = 0;
-    e->largeur = largeur;
-    e->hauteur = hauteur;
-    e->auSol = 0;
-    e->toucheMur = 0;
+#define PRESQUE_RIEN       0.01f
+#define VERS_LA_GAUCHE     (-1)
+#define CAPACITE_DE_DEPART 16
+
+Entite Entite_creer(int colonne, int ligne, int largeur, int hauteur)
+{
+    Entite entite;
+    entite.x = colonne * TAILLE_TUILE + (TAILLE_TUILE - largeur) / 2;
+    entite.y = (ligne + 1) * TAILLE_TUILE - hauteur;
+    entite.vitesseX = 0;
+    entite.vitesseY = 0;
+    entite.largeur = largeur;
+    entite.hauteur = hauteur;
+    entite.auSol = false;
+    entite.toucheMur = false;
+    return entite;
 }
 
-static int tuileDe(float px) {
-    return (int)floor(px / TAILLE_TUILE);
+bool Entite_touche(Entite *premiere, Entite *seconde)
+{
+    return premiere->x < seconde->x + seconde->largeur
+        && seconde->x < premiere->x + premiere->largeur
+        && premiere->y < seconde->y + seconde->hauteur
+        && seconde->y < premiere->y + premiere->hauteur;
 }
 
-static int collisionTuiles(const Niveau *n, float x, float y, int largeur, int hauteur) {
-    int c0 = tuileDe(x);
-    int c1 = tuileDe(x + largeur - 0.01f);
-    int l0 = tuileDe(y);
-    int l1 = tuileDe(y + hauteur - 0.01f);
-    int c, l;
-    for (l = l0; l <= l1; l++)
-        for (c = c0; c <= c1; c++)
-            if (Niveau_estSolide(n, c, l)) return 1;
-    return 0;
-}
+static bool estDansLeDecor(Entite *entite, Niveau *niveau)
+{
+    int colonneGauche = Niveau_numeroTuile(entite->x);
+    int colonneDroite = Niveau_numeroTuile(entite->x + entite->largeur - PRESQUE_RIEN);
+    int ligneHaut = Niveau_numeroTuile(entite->y);
+    int ligneBas = Niveau_numeroTuile(entite->y + entite->hauteur - PRESQUE_RIEN);
 
-void Entite_deplacer(const Niveau *n, Entite *e, float dt) {
-    e->toucheMur = 0;
-    e->auSol = 0;
-    if (e->vy > VITESSE_CHUTE_MAX) e->vy = VITESSE_CHUTE_MAX;
-
-    e->x += e->vx * dt;
-    if (collisionTuiles(n, e->x, e->y, e->largeur, e->hauteur)) {
-        if (e->vx > 0)
-            e->x = (float)(tuileDe(e->x + e->largeur) * TAILLE_TUILE - e->largeur) - 0.01f;
-        else if (e->vx < 0)
-            e->x = (float)((tuileDe(e->x) + 1) * TAILLE_TUILE) + 0.01f;
-        e->vx = 0;
-        e->toucheMur = 1;
-    }
-
-    e->y += e->vy * dt;
-    if (collisionTuiles(n, e->x, e->y, e->largeur, e->hauteur)) {
-        if (e->vy > 0) {
-            e->y = (float)(tuileDe(e->y + e->hauteur) * TAILLE_TUILE - e->hauteur);
-            e->auSol = 1;
-        } else if (e->vy < 0) {
-            e->y = (float)((tuileDe(e->y) + 1) * TAILLE_TUILE) + 0.01f;
-        }
-        e->vy = 0;
-    }
-}
-
-int Entite_touche(const Entite *a, float x, float y, int largeur, int hauteur) {
-    return a->x < x + largeur && a->x + a->largeur > x &&
-           a->y < y + hauteur && a->y + a->hauteur > y;
-}
-
-void Joueur_init(Joueur *j, float x, float y) {
-    Entite_init(&j->entite, x, y, LARGEUR_JOUEUR, HAUTEUR_JOUEUR);
-    j->x0 = x;
-    j->y0 = y;
-    j->vies = VIES_DEPART;
-    j->score = 0;
-    j->pieces = 0;
-}
-
-void Joueur_reapparaitre(Joueur *j) {
-    j->entite.x = j->x0;
-    j->entite.y = j->y0;
-    j->entite.vx = 0;
-    j->entite.vy = 0;
-}
-
-void Joueur_update(const Niveau *n, Joueur *j, const Touches *t, float dt) {
-    Entite *e = &j->entite;
-    float vitesse = t->courir ? VITESSE_COURSE : VITESSE_MARCHE;
-
-    if (t->gauche)      e->vx = -vitesse;
-    else if (t->droite) e->vx = vitesse;
-    else                e->vx = 0;
-
-    if (t->saut && e->auSol) e->vy = -VITESSE_SAUT;
-
-    e->vy += GRAVITE * dt;
-    Entite_deplacer(n, e, dt);
-}
-
-static void Piece_afficher(void *element) {
-    const Piece *pc = element;
-    printf("(%.0f,%.0f)", pc->x, pc->y);
-}
-
-static int creerListes(Partie *p) {
-    if (Liste_creer(&p->ennemis, 8, sizeof(Ennemi), NULL, NULL) != 0) return 1;
-    if (Liste_creer(&p->pieces, 16, sizeof(Piece), NULL, Piece_afficher) != 0) return 1;
-    return 0;
-}
-
-int Partie_init(Partie *p) {
-    p->nbTypes = 0;
-    return creerListes(p);
-}
-
-void Partie_free(Partie *p) {
-    Liste_free(&p->ennemis);
-    Liste_free(&p->pieces);
-}
-
-static int estEnnemi(char t) {
-    return t == TUILE_ENNEMI || (t >= '0' && t <= '9');
-}
-
-static void extraireEntites(Partie *p) {
-    Niveau *n = &p->niveau;
-    int l, c;
-    for (l = 0; l < n->hauteur; l++) {
-        for (c = 0; c < n->largeur; c++) {
-            char t = n->tuiles[l][c];
-            if (t == TUILE_PIECE) {
-                Piece pc;
-                pc.x = (float)(c * TAILLE_TUILE + TAILLE_TUILE / 2);
-                pc.y = (float)(l * TAILLE_TUILE + TAILLE_TUILE / 2);
-                pc.prise = 0;
-                Liste_ajouter(&p->pieces, &pc);
-            } else if (estEnnemi(t)) {
-                Ennemi e;
-
-                int type = (t == TUILE_ENNEMI) ? 0 : t - '0';
-                const TypeEnnemi *modele;
-                if (type >= p->nbTypes) type = 0;
-                modele = &p->types[type];
-
-                Entite_init(&e.entite,
-                            (float)(c * TAILLE_TUILE + (TAILLE_TUILE - modele->largeur) / 2),
-                            (float)((l + 1) * TAILLE_TUILE - modele->hauteur),
-                            modele->largeur, modele->hauteur);
-                e.x0 = e.entite.x;
-                e.y0 = e.entite.y;
-                e.type = type;
-                e.pv = modele->pv;
-                e.vivant = 1;
-                e.direction = -1;
-                Liste_ajouter(&p->ennemis, &e);
+    for (int ligne = ligneHaut; ligne <= ligneBas; ligne++) {
+        for (int colonne = colonneGauche; colonne <= colonneDroite; colonne++) {
+            if (Niveau_estSolide(niveau, colonne, ligne)) {
+                return true;
             }
-
-            if (t == TUILE_PIECE || t == TUILE_DEPART || estEnnemi(t))
-                n->tuiles[l][c] = TUILE_VIDE;
         }
     }
+    return false;
 }
 
-int Partie_charger(Partie *p, const char *chemin) {
-    if (Niveau_charger(&p->niveau, chemin) != 0) return 1;
-    Joueur_init(&p->joueur, p->niveau.departX, p->niveau.departY);
-
-    Liste_free(&p->ennemis);
-    Liste_free(&p->pieces);
-    if (creerListes(p) != 0) return 1;
-    extraireEntites(p);
-    return 0;
-}
-
-Coup Partie_update(Partie *p, const Touches *t, float dt) {
-    Joueur *j = &p->joueur;
-    long i;
-
-    Joueur_update(&p->niveau, j, t, dt);
-
-    for (i = 0; i < p->ennemis.taille; i++) {
-        Ennemi *e = Liste_element(&p->ennemis, i);
-        if (!e->vivant) continue;
-        e->entite.vx = e->direction * p->types[e->type].vitesse;
-        e->entite.vy += GRAVITE * dt;
-        Entite_deplacer(&p->niveau, &e->entite, dt);
-        if (e->entite.toucheMur) e->direction = -e->direction;
-        if (e->entite.y > HAUTEUR_ECRAN) e->vivant = 0;
+void Entite_deplacer(Entite *entite, Niveau *niveau)
+{
+    entite->vitesseY += GRAVITE * DUREE_IMAGE;
+    if (entite->vitesseY > VITESSE_CHUTE_MAX) {
+        entite->vitesseY = VITESSE_CHUTE_MAX;
     }
 
-    for (i = 0; i < p->pieces.taille; i++) {
-        Piece *pc = Liste_element(&p->pieces, i);
-        if (!pc->prise && Entite_touche(&j->entite, pc->x - 8, pc->y - 8, 16, 16)) {
-            pc->prise = 1;
-            j->pieces++;
-            j->score += 100;
-        }
-    }
-
-    for (i = 0; i < p->ennemis.taille; i++) {
-        Ennemi *e = Liste_element(&p->ennemis, i);
-        if (!e->vivant) continue;
-        if (!Entite_touche(&j->entite, e->entite.x, e->entite.y, e->entite.largeur, e->entite.hauteur))
-            continue;
-        if (j->entite.y + j->entite.hauteur - e->entite.y < 20) {
-            if (j->entite.vy > 0) {
-                e->pv--;
-                if (e->pv <= 0) {
-                    e->vivant = 0;
-                    j->score += p->types[e->type].points;
-                }
-                j->entite.vy = -REBOND_ENNEMI;
-            }
+    entite->toucheMur = false;
+    entite->x += entite->vitesseX * DUREE_IMAGE;
+    if (estDansLeDecor(entite, niveau)) {
+        if (entite->vitesseX > 0) {
+            int colonneDuMur = Niveau_numeroTuile(entite->x + entite->largeur - PRESQUE_RIEN);
+            entite->x = colonneDuMur * TAILLE_TUILE - entite->largeur;
         } else {
-            j->vies--;
-            return COUP_PERDU_VIE;
+            int colonneDuMur = Niveau_numeroTuile(entite->x);
+            entite->x = (colonneDuMur + 1) * TAILLE_TUILE;
         }
+        entite->vitesseX = 0;
+        entite->toucheMur = true;
     }
 
-    if (j->entite.y > HAUTEUR_ECRAN) {
-        j->vies--;
-        return COUP_PERDU_VIE;
+    entite->auSol = false;
+    entite->y += entite->vitesseY * DUREE_IMAGE;
+    if (estDansLeDecor(entite, niveau)) {
+        if (entite->vitesseY > 0) {
+            int ligneDuSol = Niveau_numeroTuile(entite->y + entite->hauteur - PRESQUE_RIEN);
+            entite->y = ligneDuSol * TAILLE_TUILE - entite->hauteur;
+            entite->auSol = true;
+        } else {
+            int ligneDuPlafond = Niveau_numeroTuile(entite->y);
+            entite->y = (ligneDuPlafond + 1) * TAILLE_TUILE;
+        }
+        entite->vitesseY = 0;
     }
-    return COUP_RIEN;
 }
 
-void Partie_reinitialiserEnnemis(Partie *p) {
-    long i;
-    for (i = 0; i < p->ennemis.taille; i++) {
-        Ennemi *e = Liste_element(&p->ennemis, i);
-        e->entite.x = e->x0;
-        e->entite.y = e->y0;
-        e->entite.vx = 0;
-        e->entite.vy = 0;
-        e->pv = p->types[e->type].pv;
-        e->vivant = 1;
-        e->direction = -1;
+bool Partie_creer(Partie *partie)
+{
+    partie->nbTypes = Plugins_chargerEnnemis(CHEMIN_ENNEMIS, partie->types, MAX_TYPES_ENNEMIS);
+    Niveau_vider(&partie->niveau);
+    Partie_remettreAZero(partie);
+
+    return Liste_creer(&partie->ennemis, CAPACITE_DE_DEPART, sizeof(Ennemi), NULL, NULL)
+        && Liste_creer(&partie->pieces, CAPACITE_DE_DEPART, sizeof(Piece), NULL, NULL);
+}
+
+void Partie_free(Partie *partie)
+{
+    Liste_free(&partie->ennemis);
+    Liste_free(&partie->pieces);
+}
+
+void Partie_remettreAZero(Partie *partie)
+{
+    partie->vies = VIES_DEPART;
+    partie->score = 0;
+    partie->piecesRamassees = 0;
+}
+
+static void placerJoueur(Partie *partie, int colonne, int ligne)
+{
+    partie->joueurAuDepart = Entite_creer(colonne, ligne, LARGEUR_JOUEUR, HAUTEUR_JOUEUR);
+    partie->joueur = partie->joueurAuDepart;
+}
+
+static void ajouterPiece(Partie *partie, int colonne, int ligne)
+{
+    Piece piece;
+    piece.corps = Entite_creer(colonne, ligne, TAILLE_PIECE, TAILLE_PIECE);
+    piece.prise = false;
+    Liste_ajouter(&partie->pieces, &piece);
+}
+
+static void ajouterEnnemi(Partie *partie, int type, int colonne, int ligne)
+{
+    if (type >= partie->nbTypes) {
+        return;
     }
+
+    Ennemi ennemi;
+    ennemi.corpsAuDepart = Entite_creer(colonne, ligne, partie->types[type].largeur, partie->types[type].hauteur);
+    ennemi.corps = ennemi.corpsAuDepart;
+    ennemi.type = type;
+    ennemi.pv = partie->types[type].pv;
+    ennemi.direction = VERS_LA_GAUCHE;
+    ennemi.vivant = true;
+    Liste_ajouter(&partie->ennemis, &ennemi);
+}
+
+bool Partie_chargerNiveau(Partie *partie, const char *chemin)
+{
+    if (!Niveau_charger(&partie->niveau, chemin)) {
+        return false;
+    }
+
+    Liste_vider(&partie->ennemis);
+    Liste_vider(&partie->pieces);
+    placerJoueur(partie, 0, 0);
+
+    for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
+        for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
+            char tuile = Niveau_tuile(&partie->niveau, colonne, ligne);
+            bool estUnEnnemi = tuile >= TUILE_ENNEMI_1 && tuile <= TUILE_ENNEMI_9;
+
+            if (tuile == TUILE_DEPART) {
+                placerJoueur(partie, colonne, ligne);
+            }
+            if (tuile == TUILE_PIECE) {
+                ajouterPiece(partie, colonne, ligne);
+            }
+            if (estUnEnnemi) {
+                ajouterEnnemi(partie, tuile - TUILE_ENNEMI_1, colonne, ligne);
+            }
+            if (tuile == TUILE_DEPART || tuile == TUILE_PIECE || estUnEnnemi) {
+                Niveau_poser(&partie->niveau, colonne, ligne, TUILE_VIDE);
+            }
+        }
+    }
+    return true;
+}
+
+static void deplacerJoueur(Partie *partie, Commandes commandes)
+{
+    Entite *joueur = &partie->joueur;
+
+    float vitesse = VITESSE_MARCHE;
+    if (commandes.courir) {
+        vitesse = VITESSE_COURSE;
+    }
+
+    joueur->vitesseX = 0;
+    if (commandes.gauche) {
+        joueur->vitesseX = -vitesse;
+    }
+    if (commandes.droite) {
+        joueur->vitesseX = vitesse;
+    }
+    if (commandes.saut && joueur->auSol) {
+        joueur->vitesseY = -VITESSE_SAUT;
+    }
+
+    Entite_deplacer(joueur, &partie->niveau);
+}
+
+static void deplacerEnnemis(Partie *partie)
+{
+    for (int i = 0; i < partie->ennemis.taille; i++) {
+        Ennemi *ennemi = Liste_element(&partie->ennemis, i);
+        if (ennemi->vivant) {
+            Entite *corps = &ennemi->corps;
+            corps->vitesseX = ennemi->direction * partie->types[ennemi->type].vitesse;
+            Entite_deplacer(corps, &partie->niveau);
+
+            if (corps->toucheMur) {
+                ennemi->direction = -ennemi->direction;
+            }
+            if (corps->y > HAUTEUR_ECRAN) {
+                ennemi->vivant = false;
+            }
+        }
+    }
+}
+
+static void ramasserPieces(Partie *partie)
+{
+    for (int i = 0; i < partie->pieces.taille; i++) {
+        Piece *piece = Liste_element(&partie->pieces, i);
+        if (!piece->prise && Entite_touche(&partie->joueur, &piece->corps)) {
+            piece->prise = true;
+            partie->piecesRamassees++;
+            partie->score += POINTS_PIECE;
+        }
+    }
+}
+
+static void ecraser(Partie *partie, Ennemi *ennemi)
+{
+    ennemi->pv--;
+    if (ennemi->pv <= 0) {
+        ennemi->vivant = false;
+        partie->score += partie->types[ennemi->type].points;
+    }
+    partie->joueur.y = ennemi->corps.y - partie->joueur.hauteur;
+    partie->joueur.vitesseY = -VITESSE_REBOND;
+}
+
+static bool joueurBlesseParUnEnnemi(Partie *partie)
+{
+    Entite *joueur = &partie->joueur;
+    bool blesse = false;
+
+    for (int i = 0; i < partie->ennemis.taille; i++) {
+        Ennemi *ennemi = Liste_element(&partie->ennemis, i);
+        if (ennemi->vivant && Entite_touche(joueur, &ennemi->corps)) {
+            float piedsDuJoueur = joueur->y + joueur->hauteur;
+            bool tombeSurLaTete = joueur->vitesseY > 0
+                               && piedsDuJoueur - ennemi->corps.y < MARGE_ECRASEMENT;
+            if (tombeSurLaTete) {
+                ecraser(partie, ennemi);
+            } else {
+                blesse = true;
+            }
+        }
+    }
+    return blesse;
+}
+
+static bool joueurAuDrapeau(Partie *partie)
+{
+    int colonne = Niveau_numeroTuile(partie->joueur.x + partie->joueur.largeur / 2);
+    for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
+        if (Niveau_tuile(&partie->niveau, colonne, ligne) == TUILE_DRAPEAU) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void remettreToutLeMondeAuDepart(Partie *partie)
+{
+    partie->joueur = partie->joueurAuDepart;
+
+    for (int i = 0; i < partie->ennemis.taille; i++) {
+        Ennemi *ennemi = Liste_element(&partie->ennemis, i);
+        ennemi->corps = ennemi->corpsAuDepart;
+        ennemi->pv = partie->types[ennemi->type].pv;
+        ennemi->direction = VERS_LA_GAUCHE;
+        ennemi->vivant = true;
+    }
+}
+
+EtatPartie Partie_avancer(Partie *partie, Commandes commandes)
+{
+    deplacerJoueur(partie, commandes);
+    deplacerEnnemis(partie);
+    ramasserPieces(partie);
+
+    bool tombeDansUnTrou = partie->joueur.y > HAUTEUR_ECRAN;
+    if (joueurBlesseParUnEnnemi(partie) || tombeDansUnTrou) {
+        partie->vies--;
+        if (partie->vies <= 0) {
+            return PARTIE_PERDUE;
+        }
+        remettreToutLeMondeAuDepart(partie);
+    }
+
+    if (joueurAuDrapeau(partie)) {
+        return PARTIE_GAGNEE;
+    }
+    return PARTIE_EN_COURS;
 }

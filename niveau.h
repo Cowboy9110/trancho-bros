@@ -5,15 +5,15 @@
 
 typedef struct {
     char tuiles[NIVEAU_HAUTEUR][NIVEAU_LARGEUR];
-    int largeur, hauteur;
-    float departX, departY;
 } Niveau;
 
-void Niveau_vider(Niveau *n);
-int  Niveau_estSolide(const Niveau *n, int col, int lig);
-char Niveau_tuile(const Niveau *n, int col, int lig);
-void Niveau_poser(Niveau *n, int col, int lig, char tuile);
-int  Niveau_charger(Niveau *n, const char *chemin);
-int  Niveau_sauvegarder(const Niveau *n, const char *chemin);
+void Niveau_vider(Niveau *niveau);
+char Niveau_tuile(Niveau *niveau, int colonne, int ligne);
+void Niveau_poser(Niveau *niveau, int colonne, int ligne, char tuile);
+bool Niveau_estSolide(Niveau *niveau, int colonne, int ligne);
+int  Niveau_numeroTuile(float positionEnPixels);
+
+bool Niveau_charger(Niveau *niveau, const char *chemin);
+bool Niveau_sauvegarder(Niveau *niveau, const char *chemin);
 
 #endif

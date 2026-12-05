@@ -1,81 +1,100 @@
 #include "niveau.h"
 #include <stdio.h>
 
-void Niveau_vider(Niveau *n) {
-    int l, c;
-    for (l = 0; l < NIVEAU_HAUTEUR; l++)
-        for (c = 0; c < NIVEAU_LARGEUR; c++)
-            n->tuiles[l][c] = TUILE_VIDE;
-    n->largeur  = NIVEAU_LARGEUR;
-    n->hauteur  = NIVEAU_HAUTEUR;
-    n->departX  = TAILLE_TUILE;
-    n->departY  = TAILLE_TUILE;
+#define TAILLE_LIGNE_FICHIER 256
+
+static bool estDansLaCarte(int colonne, int ligne)
+{
+    return colonne >= 0 && colonne < NIVEAU_LARGEUR
+        && ligne >= 0 && ligne < NIVEAU_HAUTEUR;
 }
 
-int Niveau_estSolide(const Niveau *n, int col, int lig) {
-    char t;
-    if (lig < 0 || lig >= NIVEAU_HAUTEUR) return 0;
-    if (col < 0 || col >= NIVEAU_LARGEUR) return 1;
-    t = n->tuiles[lig][col];
-
-    return t == TUILE_SOL || t == TUILE_BRIQUE || t == TUILE_BLOC;
-}
-
-char Niveau_tuile(const Niveau *n, int col, int lig) {
-    if (lig < 0 || lig >= NIVEAU_HAUTEUR || col < 0 || col >= NIVEAU_LARGEUR)
-        return TUILE_VIDE;
-    return n->tuiles[lig][col];
-}
-
-void Niveau_poser(Niveau *n, int col, int lig, char tuile) {
-    if (lig < 0 || lig >= NIVEAU_HAUTEUR || col < 0 || col >= NIVEAU_LARGEUR) return;
-    n->tuiles[lig][col] = tuile;
-}
-
-int Niveau_charger(Niveau *n, const char *chemin) {
-    FILE *f = fopen(chemin, "r");
-    char ligne[512];
-    int l = 0, c, largeur = 1;
-
-    Niveau_vider(n);
-    if (!f) {
-        fprintf(stderr, "Niveau_charger : impossible d'ouvrir \"%s\".\n", chemin);
-        return 1;
-    }
-
-    while (l < NIVEAU_HAUTEUR && fgets(ligne, sizeof(ligne), f)) {
-        for (c = 0; c < NIVEAU_LARGEUR && ligne[c] != '\n' && ligne[c] != '\r' && ligne[c] != '\0'; c++)
-            n->tuiles[l][c] = ligne[c];
-        if (c > largeur) largeur = c;
-        l++;
-    }
-    fclose(f);
-    n->largeur = largeur;
-    n->hauteur = l > 0 ? l : 1;
-
-    for (l = 0; l < n->hauteur; l++)
-        for (c = 0; c < n->largeur; c++) {
-            if (n->tuiles[l][c] == TUILE_DEPART) {
-                n->departX = (float)(c * TAILLE_TUILE);
-
-                n->departY = (float)((l + 1) * TAILLE_TUILE - HAUTEUR_JOUEUR);
-            }
+void Niveau_vider(Niveau *niveau)
+{
+    for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
+        for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
+            niveau->tuiles[ligne][colonne] = TUILE_VIDE;
         }
-    return 0;
+    }
 }
 
-int Niveau_sauvegarder(const Niveau *n, const char *chemin) {
-    FILE *f = fopen(chemin, "w");
-    int l, c;
-    if (!f) {
-        fprintf(stderr, "Niveau_sauvegarder : impossible de creer \"%s\".\n", chemin);
-        return 1;
+char Niveau_tuile(Niveau *niveau, int colonne, int ligne)
+{
+    if (!estDansLaCarte(colonne, ligne)) {
+        return TUILE_VIDE;
     }
-    for (l = 0; l < n->hauteur; l++) {
-        for (c = 0; c < n->largeur; c++)
-            fputc(n->tuiles[l][c], f);
-        fputc('\n', f);
+    return niveau->tuiles[ligne][colonne];
+}
+
+void Niveau_poser(Niveau *niveau, int colonne, int ligne, char tuile)
+{
+    if (estDansLaCarte(colonne, ligne)) {
+        niveau->tuiles[ligne][colonne] = tuile;
     }
-    fclose(f);
-    return 0;
+}
+
+bool Niveau_estSolide(Niveau *niveau, int colonne, int ligne)
+{
+    bool horsCarteSurLeCote = colonne < 0 || colonne >= NIVEAU_LARGEUR;
+    if (horsCarteSurLeCote) {
+        return true;
+    }
+
+    char tuile = Niveau_tuile(niveau, colonne, ligne);
+    return tuile == TUILE_SOL || tuile == TUILE_BRIQUE || tuile == TUILE_BLOC;
+}
+
+int Niveau_numeroTuile(float positionEnPixels)
+{
+    if (positionEnPixels < 0) {
+        return -1;
+    }
+    return (int)(positionEnPixels / TAILLE_TUILE);
+}
+
+static bool estFinDeLigne(char caractere)
+{
+    return caractere == '\n' || caractere == '\r' || caractere == '\0';
+}
+
+bool Niveau_charger(Niveau *niveau, const char *chemin)
+{
+    Niveau_vider(niveau);
+
+    FILE *fichier = fopen(chemin, "r");
+    if (fichier == NULL) {
+        return false;
+    }
+
+    char texte[TAILLE_LIGNE_FICHIER];
+    int ligne = 0;
+    while (ligne < NIVEAU_HAUTEUR && fgets(texte, sizeof(texte), fichier) != NULL) {
+        int colonne = 0;
+        while (colonne < NIVEAU_LARGEUR && !estFinDeLigne(texte[colonne])) {
+            niveau->tuiles[ligne][colonne] = texte[colonne];
+            colonne++;
+        }
+        ligne++;
+    }
+
+    fclose(fichier);
+    return true;
+}
+
+bool Niveau_sauvegarder(Niveau *niveau, const char *chemin)
+{
+    FILE *fichier = fopen(chemin, "w");
+    if (fichier == NULL) {
+        return false;
+    }
+
+    for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
+        for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
+            fputc(niveau->tuiles[ligne][colonne], fichier);
+        }
+        fputc('\n', fichier);
+    }
+
+    fclose(fichier);
+    return true;
 }

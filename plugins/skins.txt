@@ -1,5 +1,6 @@
-# Skins du joueur charges au demarrage (TAB dans le menu pour changer).
-# Format : nom;r;g;b
-Mario;220;50;40
-Luigi;40;190;70
-Yoshi;250;230;60
+# Un skin par ligne. TAB dans le menu pour changer.
+# nom rouge vert bleu
+Trancho 220 50 40
+Tranchi 40 170 70
+Trancha 250 220 60
+Tranchu 60 110 230
