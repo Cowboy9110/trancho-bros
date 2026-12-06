@@ -1,6 +1,6 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -Werror -std=c99
-LOGIQUE = liste.c niveau.c plugins.c partie.c
+LOGIQUE = liste.c niveau.c plugins.c Gui_partie.c
 JEU     = main.c jeu.c editeur.c graphique.c $(LOGIQUE)
 
 trancho-bros: $(JEU) $(wildcard *.h)
@@ -9,8 +9,8 @@ trancho-bros: $(JEU) $(wildcard *.h)
 windows: $(JEU) $(wildcard *.h)
 	$(CC) $(CFLAGS) $(shell sdl2-config --cflags) -o trancho-bros.exe $(JEU) $(shell sdl2-config --static-libs)
 
-test: tests/test_logique.c $(LOGIQUE) $(wildcard *.h)
-	$(CC) $(CFLAGS) -o test_logique tests/test_logique.c $(LOGIQUE)
+test: tests/Gui_test_logique.c $(LOGIQUE) $(wildcard *.h)
+	$(CC) $(CFLAGS) -o test_logique tests/Gui_test_logique.c $(LOGIQUE)
 	./test_logique
 
 clean:

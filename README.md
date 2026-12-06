@@ -61,12 +61,12 @@ La carte est enregistrée dans `niveaux/edition.txt`.
 | `liste.h/.c` | liste réutilisable (tableau qui grandit) |
 | `niveau.h/.c` | la carte : grille de tuiles, lecture et écriture du fichier |
 | `plugins.h/.c` | lecture des ennemis et des skins dans des fichiers |
-| `partie.h/.c` | le gameplay : déplacements, collisions, ennemis, pièces, vies, drapeau |
+| `Gui_partie.h/.c` | le gameplay (Guillaume) : déplacements, collisions, ennemis, pièces, vies, drapeau |
 | `graphique.h/.c` | seul fichier qui utilise SDL2 : fenêtre, rectangles, texte, clavier, souris |
 | `jeu.h/.c` | les écrans : menu, partie, victoire, Game Over |
 | `editeur.h/.c` | l'éditeur de niveaux |
 | `main.c` | la boucle principale |
-| `tests/test_logique.c` | les tests |
+| `tests/Gui_test_logique.c` | les tests (Guillaume) |
 
 ## Format d'un niveau
 

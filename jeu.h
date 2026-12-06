@@ -1,7 +1,7 @@
 #ifndef JEU_H
 #define JEU_H
 
-#include "partie.h"
+#include "Gui_partie.h"
 
 typedef enum {
     ETAT_MENU,
