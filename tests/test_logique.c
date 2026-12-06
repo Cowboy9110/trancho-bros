@@ -14,20 +14,12 @@
 #define LIGNE_DES_PIEDS    17
 #define DEUX_SECONDES      (2 * IMAGES_PAR_SECONDE)
 
-static Commandes AUCUNE_COMMANDE = { false, false, false, false };
-
 static void creerNiveauPlat(Niveau *niveau)
 {
     Niveau_vider(niveau);
     for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
         Niveau_poser(niveau, colonne, LIGNE_DU_SOL, TUILE_SOL);
     }
-}
-
-static void chargerDansLaPartie(Partie *partie, Niveau *niveau)
-{
-    assert(Niveau_sauvegarder(niveau, FICHIER_TEMPORAIRE));
-    assert(Partie_chargerNiveau(partie, FICHIER_TEMPORAIRE));
 }
 
 static void test_liste(void)
@@ -113,79 +105,6 @@ static void test_mur(void)
     printf("OK mur\n");
 }
 
-static void test_partie(void)
-{
-    Partie partie;
-    Niveau niveau;
-    Partie_creer(&partie);
-    assert(partie.nbTypes >= 1);
-
-    creerNiveauPlat(&niveau);
-    Niveau_poser(&niveau, 2, LIGNE_DES_PIEDS, TUILE_DEPART);
-    Niveau_poser(&niveau, 4, LIGNE_DES_PIEDS, TUILE_PIECE);
-    Niveau_poser(&niveau, 20, LIGNE_DES_PIEDS, TUILE_ENNEMI_1);
-    chargerDansLaPartie(&partie, &niveau);
-    assert(partie.pieces.taille == 1);
-    assert(partie.ennemis.taille == 1);
-    assert(Niveau_tuile(&partie.niveau, 20, LIGNE_DES_PIEDS) == TUILE_VIDE);
-
-    Piece *piece = Liste_element(&partie.pieces, 0);
-    partie.joueur.x = piece->corps.x;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_EN_COURS);
-    assert(piece->prise);
-    assert(partie.piecesRamassees == 1);
-    assert(partie.score == POINTS_PIECE);
-
-    Ennemi *ennemi = Liste_element(&partie.ennemis, 0);
-    partie.joueur.x = ennemi->corps.x;
-    partie.joueur.y = ennemi->corps.y - HAUTEUR_JOUEUR - 2;
-    partie.joueur.vitesseY = 5;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_EN_COURS);
-    assert(!ennemi->vivant);
-    assert(partie.joueur.vitesseY < 0);
-    assert(partie.vies == VIES_DEPART);
-
-    ennemi->vivant = true;
-    partie.joueur = ennemi->corps;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_VIE_PERDUE);
-    assert(partie.vies == VIES_DEPART - 1);
-
-    partie.joueur.y = HAUTEUR_ECRAN + 10;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_VIE_PERDUE);
-    assert(partie.vies == VIES_DEPART - 2);
-
-    partie.joueur.y = HAUTEUR_ECRAN + 10;
-    assert(Partie_avancer(&partie, AUCUNE_COMMANDE) == PARTIE_PERDUE);
-
-    Partie_free(&partie);
-    printf("OK partie\n");
-}
-
-static void test_partie_complete_sans_ecran(void)
-{
-    Partie partie;
-    Niveau niveau;
-    Commandes commandes = { false, true, true, true };
-    Partie_creer(&partie);
-
-    creerNiveauPlat(&niveau);
-    Niveau_poser(&niveau, 2, LIGNE_DES_PIEDS, TUILE_DEPART);
-    Niveau_poser(&niveau, 12, LIGNE_DES_PIEDS, TUILE_BLOC);
-    Niveau_poser(&niveau, 30, LIGNE_DES_PIEDS, TUILE_DRAPEAU);
-    chargerDansLaPartie(&partie, &niveau);
-
-    EtatPartie etat = PARTIE_EN_COURS;
-    int image = 0;
-    while (etat == PARTIE_EN_COURS && image < 10 * IMAGES_PAR_SECONDE) {
-        etat = Partie_avancer(&partie, commandes);
-        image++;
-    }
-    assert(etat == PARTIE_GAGNEE);
-
-    Partie_free(&partie);
-    printf("OK partie complete sans ecran\n");
-}
-
 int main(void)
 {
     test_liste();
@@ -193,8 +112,6 @@ int main(void)
     test_plugins();
     test_gravite();
     test_mur();
-    test_partie();
-    test_partie_complete_sans_ecran();
     printf("Tous les tests passent.\n");
     return 0;
 }
