@@ -1,3 +1,10 @@
+/* ##########################################################################
+ * ##                                                                      ##
+ * ##   GUILLAUME  ·  partie GAMEPLAY  (roadmap : étape 2, le jeu qui vit) ##
+ * ##   test_logique.c · tests de la logique, sans fenêtre                 ##
+ * ##                                                                      ##
+ * ########################################################################## */
+
 #include <assert.h>
 #include <stdio.h>
 #include "../partie.h"

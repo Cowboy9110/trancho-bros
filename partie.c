@@ -1,3 +1,10 @@
+/* ##########################################################################
+ * ##                                                                      ##
+ * ##   GUILLAUME  ·  partie GAMEPLAY  (roadmap : étape 2, le jeu qui vit) ##
+ * ##   partie.c   ·  physique, collisions, ennemis, pièces, vies, drapeau ##
+ * ##                                                                      ##
+ * ########################################################################## */
+
 #include "partie.h"
 
 #define VERS_LA_GAUCHE (-1)
@@ -11,12 +18,12 @@ Entite Entite_creer(int colonne, int ligne, int largeur, int hauteur)
     entite.vitesseY = 0;
     entite.largeur = largeur;
     entite.hauteur = hauteur;
-    entite.auSol = false;
-    entite.toucheMur = false;
+    entite.auSol = 0;
+    entite.toucheMur = 0;
     return entite;
 }
 
-bool Entite_touche(Entite *premiere, Entite *seconde)
+unsigned int Entite_touche(Entite *premiere, Entite *seconde)
 {
     return premiere->x < seconde->x + seconde->largeur
         && seconde->x < premiere->x + premiere->largeur
@@ -24,7 +31,7 @@ bool Entite_touche(Entite *premiere, Entite *seconde)
         && seconde->y < premiere->y + premiere->hauteur;
 }
 
-static bool estDansLeDecor(Entite *entite, Niveau *niveau)
+static unsigned int estDansLeDecor(Entite *entite, Niveau *niveau)
 {
     int colonneGauche = Niveau_numeroTuile(entite->x);
     int colonneDroite = Niveau_numeroTuile(entite->x + entite->largeur - 1);
@@ -34,11 +41,11 @@ static bool estDansLeDecor(Entite *entite, Niveau *niveau)
     for (int ligne = ligneHaut; ligne <= ligneBas; ligne++) {
         for (int colonne = colonneGauche; colonne <= colonneDroite; colonne++) {
             if (Niveau_estSolide(niveau, colonne, ligne)) {
-                return true;
+                return 1;
             }
         }
     }
-    return false;
+    return 0;
 }
 
 void Entite_deplacer(Entite *entite, Niveau *niveau)
@@ -48,7 +55,7 @@ void Entite_deplacer(Entite *entite, Niveau *niveau)
         entite->vitesseY = VITESSE_CHUTE_MAX;
     }
 
-    entite->toucheMur = false;
+    entite->toucheMur = 0;
     entite->x += entite->vitesseX;
     if (estDansLeDecor(entite, niveau)) {
         if (entite->vitesseX > 0) {
@@ -59,16 +66,16 @@ void Entite_deplacer(Entite *entite, Niveau *niveau)
             entite->x = (colonneDuMur + 1) * TAILLE_TUILE;
         }
         entite->vitesseX = 0;
-        entite->toucheMur = true;
+        entite->toucheMur = 1;
     }
 
-    entite->auSol = false;
+    entite->auSol = 0;
     entite->y += entite->vitesseY;
     if (estDansLeDecor(entite, niveau)) {
         if (entite->vitesseY > 0) {
             int ligneDuSol = Niveau_numeroTuile(entite->y + entite->hauteur - 1);
             entite->y = ligneDuSol * TAILLE_TUILE - entite->hauteur;
-            entite->auSol = true;
+            entite->auSol = 1;
         } else {
             int ligneDuPlafond = Niveau_numeroTuile(entite->y);
             entite->y = (ligneDuPlafond + 1) * TAILLE_TUILE;
@@ -102,7 +109,7 @@ static void ajouterPiece(Partie *partie, int colonne, int ligne)
 {
     Piece piece;
     piece.corps = Entite_creer(colonne, ligne, TAILLE_PIECE, TAILLE_PIECE);
-    piece.prise = false;
+    piece.prise = 0;
     Liste_ajouter(&partie->pieces, &piece);
 }
 
@@ -117,14 +124,14 @@ static void ajouterEnnemi(Partie *partie, int type, int colonne, int ligne)
     ennemi.type = type;
     ennemi.pv = partie->types[type].pv;
     ennemi.direction = VERS_LA_GAUCHE;
-    ennemi.vivant = true;
+    ennemi.vivant = 1;
     Liste_ajouter(&partie->ennemis, &ennemi);
 }
 
-bool Partie_chargerNiveau(Partie *partie, const char *chemin)
+unsigned int Partie_chargerNiveau(Partie *partie, const char *chemin)
 {
     if (!Niveau_charger(&partie->niveau, chemin)) {
-        return false;
+        return 0;
     }
 
     Liste_vider(&partie->ennemis);
@@ -134,7 +141,7 @@ bool Partie_chargerNiveau(Partie *partie, const char *chemin)
     for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
         for (int colonne = 0; colonne < NIVEAU_LARGEUR; colonne++) {
             char tuile = Niveau_tuile(&partie->niveau, colonne, ligne);
-            bool estUnEnnemi = tuile >= TUILE_ENNEMI_1 && tuile <= TUILE_ENNEMI_9;
+            unsigned int estUnEnnemi = tuile >= TUILE_ENNEMI_1 && tuile <= TUILE_ENNEMI_9;
 
             if (tuile == TUILE_DEPART) {
                 partie->joueur = Entite_creer(colonne, ligne, LARGEUR_JOUEUR, HAUTEUR_JOUEUR);
@@ -150,7 +157,7 @@ bool Partie_chargerNiveau(Partie *partie, const char *chemin)
             }
         }
     }
-    return true;
+    return 1;
 }
 
 static void deplacerJoueur(Partie *partie, Commandes commandes)
@@ -188,7 +195,7 @@ static void deplacerEnnemis(Partie *partie)
                 ennemi->direction = -ennemi->direction;
             }
             if (ennemi->corps.y > HAUTEUR_ECRAN) {
-                ennemi->vivant = false;
+                ennemi->vivant = 0;
             }
         }
     }
@@ -199,7 +206,7 @@ static void ramasserPieces(Partie *partie)
     for (int i = 0; i < partie->pieces.taille; i++) {
         Piece *piece = Liste_element(&partie->pieces, i);
         if (!piece->prise && Entite_touche(&partie->joueur, &piece->corps)) {
-            piece->prise = true;
+            piece->prise = 1;
             partie->piecesRamassees++;
             partie->score += POINTS_PIECE;
         }
@@ -213,13 +220,13 @@ static void ecraserEnnemis(Partie *partie)
     for (int i = 0; i < partie->ennemis.taille; i++) {
         Ennemi *ennemi = Liste_element(&partie->ennemis, i);
         int piedsDuJoueur = joueur->y + joueur->hauteur;
-        bool tombeDessus = joueur->vitesseY > 0
+        unsigned int tombeDessus = joueur->vitesseY > 0
                         && piedsDuJoueur - ennemi->corps.y < MARGE_ECRASEMENT;
 
         if (ennemi->vivant && tombeDessus && Entite_touche(joueur, &ennemi->corps)) {
             ennemi->pv--;
             if (ennemi->pv <= 0) {
-                ennemi->vivant = false;
+                ennemi->vivant = 0;
                 partie->score += partie->types[ennemi->type].points;
             }
             joueur->y = ennemi->corps.y - joueur->hauteur;
@@ -228,26 +235,26 @@ static void ecraserEnnemis(Partie *partie)
     }
 }
 
-static bool joueurToucheUnEnnemi(Partie *partie)
+static unsigned int joueurToucheUnEnnemi(Partie *partie)
 {
     for (int i = 0; i < partie->ennemis.taille; i++) {
         Ennemi *ennemi = Liste_element(&partie->ennemis, i);
         if (ennemi->vivant && Entite_touche(&partie->joueur, &ennemi->corps)) {
-            return true;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }
 
-static bool joueurAuDrapeau(Partie *partie)
+static unsigned int joueurAuDrapeau(Partie *partie)
 {
     int colonne = Niveau_numeroTuile(partie->joueur.x + partie->joueur.largeur / 2);
     for (int ligne = 0; ligne < NIVEAU_HAUTEUR; ligne++) {
         if (Niveau_tuile(&partie->niveau, colonne, ligne) == TUILE_DRAPEAU) {
-            return true;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }
 
 EtatPartie Partie_avancer(Partie *partie, Commandes commandes)
@@ -257,7 +264,7 @@ EtatPartie Partie_avancer(Partie *partie, Commandes commandes)
     ramasserPieces(partie);
     ecraserEnnemis(partie);
 
-    bool tombeDansUnTrou = partie->joueur.y > HAUTEUR_ECRAN;
+    unsigned int tombeDansUnTrou = partie->joueur.y > HAUTEUR_ECRAN;
     if (joueurToucheUnEnnemi(partie) || tombeDansUnTrou) {
         partie->vies--;
         if (partie->vies <= 0) {
