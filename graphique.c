@@ -15,7 +15,7 @@ typedef struct {
     const char *lignes[HAUTEUR_LETTRE];
 } Lettre;
 
-Lettre POLICE[NB_LETTRES] = {
+static Lettre POLICE[NB_LETTRES] = {
     { ' ', { ".....", ".....", ".....", ".....", ".....", ".....", "....." } },
     { 'A', { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" } },
     { 'B', { "####.", "#...#", "#...#", "####.", "#...#", "#...#", "####." } },
@@ -59,16 +59,16 @@ Lettre POLICE[NB_LETTRES] = {
     { '#', { ".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#." } },
 };
 
-SDL_Window   *fenetre = NULL;
-SDL_Renderer *rendu = NULL;
+static SDL_Window   *fenetre = NULL;
+static SDL_Renderer *rendu = NULL;
 
-bool toucheEnfoncee[NB_TOUCHES];
-bool toucheEnfonceeAvant[NB_TOUCHES];
-bool fenetreFermee = false;
-int  sourisX = 0;
-int  sourisY = 0;
-bool clicGauche = false;
-bool clicDroit = false;
+static bool toucheEnfoncee[NB_TOUCHES];
+static bool toucheEnfonceeAvant[NB_TOUCHES];
+static bool fenetreFermee = false;
+static int  sourisX = 0;
+static int  sourisY = 0;
+static bool clicGauche = false;
+static bool clicDroit = false;
 
 bool Graphique_ouvrir(const char *titre)
 {
