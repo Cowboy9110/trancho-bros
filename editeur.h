@@ -11,8 +11,6 @@ typedef struct {
     Niveau niveau;                    /* la carte qu'on est en train de modifier */
     char   tuileChoisie;              /* la tuile sélectionnée dans la palette */
     int    cameraX;                   /* décalage de l'écran sur la carte, en pixels */
-    char   message[TAILLE_MESSAGE];   /* message d'erreur (ex. "IL FAUT UN DEPART")... */
-    int    messageImages;             /* ...et combien d'images il reste à l'afficher */
 } Editeur;
 
 void Editeur_creer(Editeur *editeur);                    /* reprend niveaux/edition.txt s'il existe, sinon carte vide */
