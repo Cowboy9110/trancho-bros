@@ -16,6 +16,10 @@ int Plugins_chargerEnnemis(const char *chemin, TypeEnnemi types[], int maximum)
                                  &type->largeur, &type->hauteur, &type->points,
                                  &type->couleur.rouge, &type->couleur.vert, &type->couleur.bleu);
         if (valeursLues != 9) {
+            if (valeursLues != EOF) {
+                fprintf(stderr, "%s : l'ennemi numero %d est mal ecrit, la suite du fichier est ignoree.\n",
+                        chemin, nombre + 1);
+            }
             break;
         }
         nombre++;
@@ -39,6 +43,10 @@ int Plugins_chargerSkins(const char *chemin, Skin skins[], int maximum)
                                  skin->nom,
                                  &skin->couleur.rouge, &skin->couleur.vert, &skin->couleur.bleu);
         if (valeursLues != 4) {
+            if (valeursLues != EOF) {
+                fprintf(stderr, "%s : le skin numero %d est mal ecrit, la suite du fichier est ignoree.\n",
+                        chemin, nombre + 1);
+            }
             break;
         }
         nombre++;

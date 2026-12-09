@@ -9,13 +9,14 @@
 #define LARGEUR_LETTRE  5
 #define HAUTEUR_LETTRE  7
 #define PAS_DES_LETTRES 6
+#define MILLISECONDES_PAR_IMAGE (1000 / IMAGES_PAR_SECONDE)
 
 typedef struct {
     char        caractere;
     const char *lignes[HAUTEUR_LETTRE];
 } Lettre;
 
-static Lettre POLICE[NB_LETTRES] = {
+static const Lettre POLICE[NB_LETTRES] = {
     { ' ', { ".....", ".....", ".....", ".....", ".....", ".....", "....." } },
     { 'A', { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" } },
     { 'B', { "####.", "#...#", "#...#", "####.", "#...#", "#...#", "####." } },
@@ -69,6 +70,7 @@ static int  sourisX = 0;
 static int  sourisY = 0;
 static bool clicGauche = false;
 static bool clicDroit = false;
+static int  heureDebutImage = 0;
 
 bool Graphique_ouvrir(const char *titre)
 {
@@ -103,7 +105,12 @@ void Graphique_effacer(Couleur couleur)
 void Graphique_afficher(void)
 {
     SDL_RenderPresent(rendu);
-    SDL_Delay(1000 / IMAGES_PAR_SECONDE);
+
+    int tempsPasse = SDL_GetTicks() - heureDebutImage;
+    if (tempsPasse < MILLISECONDES_PAR_IMAGE) {
+        SDL_Delay(MILLISECONDES_PAR_IMAGE - tempsPasse);
+    }
+    heureDebutImage = SDL_GetTicks();
 }
 
 void Graphique_rectangle(int x, int y, int largeur, int hauteur, Couleur couleur)
@@ -113,7 +120,7 @@ void Graphique_rectangle(int x, int y, int largeur, int hauteur, Couleur couleur
     SDL_RenderFillRect(rendu, &rectangle);
 }
 
-static Lettre *chercherLettre(char caractere)
+static const Lettre *chercherLettre(char caractere)
 {
     char majuscule = toupper(caractere);
     for (int i = 0; i < NB_LETTRES; i++) {
@@ -127,7 +134,7 @@ static Lettre *chercherLettre(char caractere)
 void Graphique_texte(const char *texte, int x, int y, int zoom, Couleur couleur)
 {
     for (int i = 0; texte[i] != '\0'; i++) {
-        Lettre *lettre = chercherLettre(texte[i]);
+        const Lettre *lettre = chercherLettre(texte[i]);
         int xLettre = x + i * PAS_DES_LETTRES * zoom;
 
         for (int ligne = 0; ligne < HAUTEUR_LETTRE; ligne++) {
