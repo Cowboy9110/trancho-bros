@@ -40,7 +40,7 @@ int Jeu_limiterCamera(int cameraX)
     return cameraX;
 }
 
-static void lancerNiveau(Jeu *jeu, int numeroNiveau)
+static bool lancerNiveau(Jeu *jeu, int numeroNiveau)
 {
     char chemin[TAILLE_TEXTE];
     if (numeroNiveau == NIVEAU_EDITEUR) {
@@ -51,18 +51,19 @@ static void lancerNiveau(Jeu *jeu, int numeroNiveau)
 
     if (!Partie_chargerNiveau(&jeu->partie, chemin)) {
         fprintf(stderr, "Impossible d'ouvrir le niveau \"%s\".\n", chemin);
-        return;
+        return false;
     }
 
     jeu->numeroNiveau = numeroNiveau;
     jeu->cameraX = 0;
     jeu->etat = ETAT_JEU;
+    return true;
 }
 
-void Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau)
+bool Jeu_nouvellePartie(Jeu *jeu, int numeroNiveau)
 {
     Partie_remettreAZero(&jeu->partie);
-    lancerNiveau(jeu, numeroNiveau);
+    return lancerNiveau(jeu, numeroNiveau);
 }
 
 static void mettreAJourMenu(Jeu *jeu)
